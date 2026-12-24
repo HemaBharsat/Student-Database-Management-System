@@ -66,11 +66,15 @@ def connect_database():
 
 
 def delete_student():
-    index = studentTbl.focus()
-    content = studentTbl.item(index)
-    content_id = content['values'][0]
+    selected = studentTbl.selection()
+    if len(selected) != 1:
+        messagebox.showwarning('Selection', 'Select exactly one student to delete.')
+        return
+    content_id = studentTbl.item(selected[0])['values'][0]
+    if not messagebox.askyesno('Confirm deletion', f'Delete student {content_id}?'):
+        return
     query = 'DELETE FROM STUDENT WHERE id = %s'
-    cur.execute(query, content_id)
+    cur.execute(query, (content_id,))
     con.commit()
     messagebox.showinfo('Deleted', f'This {content_id} is deleted successfully!')
     query = 'SELECT * FROM STUDENT'
@@ -234,6 +238,12 @@ def transfer_data():
     messagebox.showinfo('Success', 'Data is saved successfully')
 
 def update_student():
+    selected = studentTbl.selection()
+    if len(selected) != 1:
+        messagebox.showwarning('Selection', 'Select exactly one student to update.')
+        return
+    listdata = studentTbl.item(selected[0])['values']
+
     def update_data():
         query = 'UPDATE STUDENT SET name = %s, mobile = %s, email = %s, address = %s, gender = %s, dob = %s, date = %s, time = %s where id = %s'
         cur.execute(query, (
@@ -286,10 +296,8 @@ def update_student():
     update_student_button = ttk.Button(update_window, text="UPDATE STUDENT", command=update_data)
     update_student_button.grid(row=7, column=0, columnspan=2)
 
-    indexing = studentTbl.focus()
-    content = studentTbl.item(indexing)
-    listdata = content['values']
     idEntry.insert(0, listdata[0])
+    idEntry.configure(state='readonly')
     nameEntry.insert(0, listdata[1])
     phoneEntry.insert(0, listdata[2])
     emailEntry.insert(0, listdata[3])
